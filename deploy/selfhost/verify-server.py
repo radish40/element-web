@@ -70,6 +70,25 @@ def main():
     probe = secrets.token_hex(4)
     owner = register("deployprobe_admin_" + probe, secrets.token_urlsafe(24), admin=True)
     owner_token = owner["access_token"]
+    signup = {"username": "test_signup", "password": admin["password"]}
+    try:
+        registered = request("POST", "/_matrix/client/v3/register", {
+            **signup, "auth": {"type": "m.login.dummy"},
+        })
+    except HTTPError as error:
+        if json.load(error).get("errcode") != "M_USER_IN_USE":
+            raise
+        registered = request("POST", "/_synapse/admin/v1/users/" +
+                             quote("@test_signup:547626.xyz", safe="") + "/login", {}, owner_token)
+    try:
+        lobby = request("GET", "/_matrix/client/v3/directory/room/" +
+                        quote("#lobby:547626.xyz", safe=""), token=registered["access_token"])["room_id"]
+        joined = request("GET", "/_matrix/client/v3/joined_rooms", token=registered["access_token"])
+        assert lobby in joined["joined_rooms"]
+        (PRIVATE / "signup-test.json").write_text(json.dumps(signup, indent=4) + "\n")
+        print("PASS public-registration test account automatically joined the lobby")
+    finally:
+        request("POST", "/_matrix/client/v3/logout", {}, registered["access_token"])
     previous = request("GET", "/_synapse/admin/v2/users?name=deployprobe_&limit=100", token=owner_token)
     for account in previous["users"]:
         if re.fullmatch(r"@deployprobe_[ab]_[0-9a-f]{8}:547626.xyz", account["name"]):

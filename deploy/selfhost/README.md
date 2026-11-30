@@ -61,8 +61,9 @@ sudo /usr/local/libexec/radish-chat/publish.py rollback <完整提交SHA>
 
 ## 账号
 
-本次选择关闭公开注册，由管理员创建账号。首个管理员为 `radish`，首次登录后修改密码，
-并在客户端设置中配置加密恢复方式。
+现已开放公开注册，测试者可在登录页选择“创建账号”，自行设置用户名和密码，
+注册后自动加入 `#lobby:547626.xyz` 测试大厅。当前测试注册无需邮箱验证。
+首个管理员为 `radish`，首次登录后修改密码，并在客户端设置中配置加密恢复方式。
 
 已建立 `test_alice`、`test_bob`、`test_carol` 三个测试账号和“部署验收群”。
 管理员 `radish` 收到该群邀请。验收包含三账号入群、各自发消息、全部账号核对消息、
@@ -73,6 +74,10 @@ sudo /usr/local/libexec/radish-chat/publish.py rollback <完整提交SHA>
 `/opt/radish-chat/private/test-accounts.json`。本次交付也在操作者本机的
 `D:\AI-AGENT\luo-xd\.private-substore` 保存了对应的 `chat-admin.json` 和 `chat-test-accounts.json`。
 这些文件由服务端生成，未加入 Git 仓库。
+
+2026-11-30 服务目录、数据库和同目录备份被删除后重新部署。检查范围内未找到可恢复的
+旧数据备份。本次从空库重建，管理员及三个测试账号沿用本机保存的初始凭据，历史消息、
+旧附件和旧设备会话未恢复。
 
 部署 API 验收在服务器以 root 执行 `python3 deploy/selfhost/verify-server.py`。
 浏览器群聊验收在装好依赖的本机执行以下命令。
