@@ -38,8 +38,13 @@ pnpm --dir apps/web start
 ## 自动发布
 
 推送 `main` 后，GitHub Actions 的 `Publish Radish Chat` 会安装锁定依赖、检查部署脚本、
-从 fork 源码构建客户端、上传制品，通过 SSH 把制品送到服务器，检查后原子切换 `current`。
-Pull Request 只构建验证。数据库和用户文件独立持久化。
+从 fork 源码构建客户端、生成 SHA-256 校验文件、上传制品，通过 SSH 把制品送到服务器，
+检查后原子切换 `current`。部署成功后创建 `chat-<提交前12位>` 标签和 GitHub Release，
+附带可下载的发布包、校验文件和自动生成的发布说明。
+
+Pull Request 运行部署工具测试和源码构建。PR 合并进 `main` 后触发完整发布流程。
+数据库和用户文件独立持久化。手动重跑同一提交会复用版本标签并更新同版本制品。
+回滚已有服务器版本时执行回滚任务，Release 保留历史版本信息。
 
 仓库的 `CHAT_DEPLOY_KEY` 和 `CHAT_KNOWN_HOSTS` 已配置在 Actions secrets 中。
 SSH 发布账号被限制为 `deploy <SHA>` 和 `rollback <SHA>` 两个命令。
